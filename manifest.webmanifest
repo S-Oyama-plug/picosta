@@ -1,0 +1,1 @@
+{"name":"ピコスタ","short_name":"ピコスタ","lang":"ja","start_url":"./","scope":"./","display":"browser","background_color":"#ffd23e","theme_color":"#ffd23e","icons":[{"src":"img/icon-192.png","sizes":"192x192","type":"image/png"},{"src":"img/icon-512.png","sizes":"512x512","type":"image/png"},{"src":"img/icon-mask-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}]}
