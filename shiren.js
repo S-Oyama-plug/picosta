@@ -21,11 +21,11 @@ let G=null;
 /* L：授業（T の一覧は L.tr）、i：何番目の試練、t：今の時刻 */
 function shiren(L,i,t,send){const T=L.tr[i],R=CORE.RULE.tri,e=t-L.start-T.at,ph=e<R.intro?'in':e<R.intro+R.play?'go':'end',B=$('tri');
  if(!G||G.id!==L.id+'-'+i){shiOff();G={id:L.id+'-'+i,ph:'',my:0,sent:0,k:T.k,at:performance.now()};document.activeElement?.blur()}G.T=T;G.send=send;B.hidden=false;
- if(ph!==G.ph){G.ph=ph;if(ph==='in')B.innerHTML=`<div class="tin"><p class="big">試練</p><div class="tb">${bossSvg(L.boss.k)}</div><h1>${SHI[T.k].n}</h1><p class="big">${SHI[T.k].d}</p></div>`;
+ if(ph!==G.ph){G.ph=ph;if(ph==='in')B.innerHTML=`<div class="tin"><p class="big">試練</p><div class="tb">${bossSvg(bNo(L,L.boss.k))}</div><h1>${SHI[T.k].n}</h1><p class="big">${SHI[T.k].d}</p></div>`;
   if(ph==='go'){B.innerHTML=`<header><h2>${SHI[T.k].s}</h2><span class="tm2" id="tt1"></span></header><div id="tga"></div><div id="tfd" class="f-${T.k}"></div><p class="tme" id="tme"></p>`;({hikari:gHikari,kieta:gKieta,kasane:gKasane,kakera:gKakera,fuda:gFuda,masu:gMasu,machi:gMachi,moji:gMoji})[T.k]($('tfd'))}
   if(ph==='end'){cancelAnimationFrame(G.raf);if(send)send(G.my);G.sent=1;B.innerHTML='<div class="tin"><h1>そこまで！</h1><p class="big">みんなの力を集めているよ</p></div>'}}
  if(ph==='go'){$('tt1').textContent=Math.max(0,Math.ceil((R.intro+R.play-e)/1000));if(send&&t-(G.ls||0)>400){G.ls=t;send(G.my)}const m=T.mine||0;$('tga').innerHTML=gauge(T,Math.max(0,G.my-m));$('tme').textContent=`あなたの分 ${G.my}`}
- if(ph==='end'&&T.done&&!G.fin){G.fin=1;B.innerHTML=`<div class="tin ${T.ok?'win':''}"><div class="tb">${bossSvg(L.boss.k,'hit')}</div>${triEnd(T)}<p>問題のつづきにもどるよ</p></div>`;if(T.ok){beep(660);beep(880,.15,.1);beep(1175,.3,.2)}}}
+ if(ph==='end'&&T.done&&!G.fin){G.fin=1;B.innerHTML=`<div class="tin ${T.ok?'win':''}"><div class="tb">${bossSvg(bNo(L,L.boss.k),'hit')}</div>${triEnd(T)}<p>問題のつづきにもどるよ</p></div>`;if(T.ok){beep(660);beep(880,.15,.1);beep(1175,.3,.2)}}}
 function shiOff(){if(G){cancelAnimationFrame(G.raf);G=null}$('tri').hidden=true;$('tri').innerHTML=''}
 const pop=(box,x,y,s,c='')=>{const p=document.createElement('span');p.className='pp '+c;p.textContent=s;p.style.left=x+'px';p.style.top=y+'px';box.append(p);setTimeout(()=>p.remove(),700)};
 const add=n=>{G.my=Math.max(0,G.my+n)};

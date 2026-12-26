@@ -28,12 +28,17 @@ function step(L){if(!L||L.st==='end')return;const t=now(),c=D.cls[L.cls];if(L.st
  const to=Math.min(t,L.end);for(const no in L.bot)while(L.bot[no]<=to){const ti=C.triAt(L,L.bot[no]);if(ti>=0){L.bot[no]=L.start+L.tr[ti].at+C.TL+Math.random()*8000;continue}const r=Math.random,x=L.items[Math.floor(r()*L.items.length)];put(L,+no,x,bot(+no,x,r),L.bot[no]);if(L.mode==='boss'&&L.j[no].ch>=C.RULE.charge.need&&r()<.7)C.add(L.j[no],{id:'!'});L.bot[no]+=(9+r()*13)*1e3*(x.t==='w'?1.4:1)}
  if(t>=L.end+4000)close(L)}
 const clone=x=>x===undefined?null:JSON.parse(JSON.stringify(x));
-const get=f=>async(...a)=>{D=load();if(!D||!D.v)seed();for(const k in D.cur)step(D.les[D.cur[k]]);const r=f(...a);save();return clone(r)};
+/* 同じ端末で、先生・児童・大画面のタブを同時に開いても保存がぶつからないように、順番に読み書きする。
+ * localStorage は、ほかのタブに変更が届くのがおくれるので、IndexedDB に置く（使えないときは localStorage） */
+const idb=new Promise(ok=>{try{const q=indexedDB.open(KEY,1);q.onupgradeneeded=()=>q.result.createObjectStore('d');q.onsuccess=()=>ok(q.result);q.onerror=q.onblocked=()=>ok(null)}catch(e){ok(null)}});
+const dbx=async(m,v)=>{const db=await idb;if(!db)return;return new Promise(ok=>{const t=db.transaction('d',m?'readwrite':'readonly'),o=t.objectStore('d'),q=m===2?o.delete('D'):m?o.put(v,'D'):o.get('D');t.oncomplete=()=>ok(q.result);t.onerror=t.onabort=()=>ok()})};
+const turn=f=>navigator.locks?navigator.locks.request(KEY,f):f();
+const get=f=>(...a)=>turn(async()=>{const db=await idb;D=db&&await dbx(0)||load();if(!D||!D.v)seed();for(const k in D.cur)step(D.les[D.cur[k]]);const r=clone(f(...a));if(db){mem=D;await dbx(1,clone(D))}else save();return r});
 const byCode=c=>Object.values(D.cls).find(x=>x.code===c),cur=c=>D.les[D.cur[c.id]],key=(c,no)=>c.id+'-'+no;
 const home=(c,no)=>({cls:{n:c.n,gr:c.gr,u:c.u},les:C.view(cur(c),now(),no),tk:D.tk[key(c,no)]||0,ex:(D.ex[key(c,no)]||[]).slice(-6).reverse(),weak:C.weakOf(sumOf(key(c,no))).length});
 const log=(id,from)=>{const rs=D.rec.filter(r=>r.cls===id&&(!from||r.t>=from));return{rs,q:Object.fromEntries(rs.map(r=>[r.q,D.q[r.q]])),les:Object.values(D.les).filter(L=>L.cls===id&&L.st==='end'&&(!from||L.start>=from)).sort((a,b)=>b.start-a.start).map(({items,bot,won,sent,...L})=>L)}};
 return{
- reset(){mem=null;try{localStorage.removeItem(KEY)}catch(e){}},
+ reset(){mem=null;try{localStorage.removeItem(KEY)}catch(e){}return turn(()=>dbx(2))},
  /* 児童 */
  enter:get((code,no)=>{const c=byCode(code);return c&&no>=1&&no<=c.num?home(c,no):{err:'code'}}),
  join:get((code,no)=>{const c=byCode(code),L=cur(c);if(!L||L.st==='end')return{err:'none'};L.me=no;if(L.bot)delete L.bot[no];L.j[no]=L.j[no]||C.fresh();return{les:C.view(L,now(),no),q:C.queue(L.items,C.weakFor(sumOf(key(c,no)),L.items),L.mix),as:(L.sent||{})[no]||[]}}),
