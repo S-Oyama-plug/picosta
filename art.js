@@ -1,11 +1,13 @@
 /* 絵。すべて自作のSVG */
 const O='stroke="#1c2430" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"',o4=O.replace('"6"','"4"');
-/* ボス10体。先生が作った絵（img/b番号.webp、倒したあとの姿は img/b番号x.webp）。g 倒すとどうなるか */
-const BOSS=[['アトデヤルン','すぐに始めるチョウになった！'],['ポイステゴン','そうじが得意になった！'],['カリパクン','借りた物を返せるようになった！'],['チャイムムシ','時間を守れるようになった！'],['イイワケダヌキ','正直に話せるようになった！'],['ヨフカシコウモリ','早くねるようになった！'],['ロウカハシリュウ','ろう下を歩くようになった！'],['ミナオサーヌ','見直しをするようになった！'],['ケシカスチラカス','消しカスをごみ箱に捨てるようになった！'],['ラクガキング','ノートに書くようになった！']].map(([n,g])=>({n,g}));
+/* ボス10体。先生が作った絵（img/b番号.webp、倒したあとの姿は img/b番号x.webp）。n 名前、x 倒したあとの名前、g 変身したときに言う、反省のひと言 */
+const BOSS=[['アトデヤルン','イマヤルチョウ','後回しにして、ごめん。すぐやるね！'],['ポイステゴン','ピカピカゴン','ポイ捨てして、ごめん。そうじするよ！'],['カリパクン','カエシパクン','借りっぱなしで、ごめん。返すね！'],['チャイムムシ','チャキーンムシ','チャイム、聞こえてたんだ。もう守るよ！'],['イイワケダヌキ','スナオダヌキ','言い訳して、ごめん。正直に話すよ！'],['ヨフカシコウモリ','アサオキコウモリ','夜ふかしは、つらいね。早くねるよ！'],['ロウカハシリュウ','アルキリュウ','走ると危ないよね。これからは歩くよ！'],['ミナオサーヌ','タシカメール','急ぎすぎてた。これからは見直すよ！'],['ケシカスチラカス','ケシカスヒーロウ','散らかして、ごめん。ごみ箱に捨てるね！'],['ラクガキング','キレイニカキング','落書きして、ごめん。きれいに書くよ！']].map(([n,x,g])=>({n,x,g}));
 /* その授業の k 体目のボスの番号。授業ごとにちがうボスから始まる */
 const bNo=(L,k)=>{let h=0;for(const c of String(L.id))h=(h*31+c.charCodeAt(0))>>>0;return(h+k)%10},bSrc=(n,x)=>`img/b${n%10}${x?'x':''}.webp`;
+/* 最後に倒したボスの「だれが、だれになったか」 */
+const bTo=L=>{const o=BOSS[bNo(L,L.boss.k-1)];return`${o.n}は、<wbr>${o.x}になった！<small>「${o.g}」</small>`};
 /* x が 1 なら、倒したあとの姿 */
-const bossSvg=(n,c='',x=0)=>`<img class="boss ${c}" src="${bSrc(n,x)}" alt="${BOSS[n%10].n}">`;
+const bossSvg=(n,c='',x=0)=>`<img class="boss ${c}" src="${bSrc(n,x)}" alt="${BOSS[n%10][x?'x':'n']}">`;
 const ticketSvg=(s=54)=>`<svg width="${s}" height="${s*.66}" viewBox="0 0 90 60" aria-hidden="true"><path d="M4 6H86V20A10 10 0 0 0 86 40V54H4V40A10 10 0 0 0 4 20Z" fill="#ffd23e" ${o4}/><path d="M62 10V50" ${o4} stroke-dasharray="5 8"/><path d="M34 14L39 25L51 26L42 34L45 46L34 39L23 46L26 34L17 26L29 25Z" fill="#ef5a3c"/></svg>`;
 const flagSvg=`<svg class="boss" viewBox="-14 -6 348 304" aria-hidden="true"><g ${O}><path d="M20 280H120V200H20Z" fill="#cfd8dc"/><path d="M200 280H300V226H200Z" fill="#d99a5b"/><path d="M110 280H210V150H110Z" fill="#ffd23e"/><path d="M160 150V16" stroke-width="10"/><path d="M160 20Q200 4 246 30Q206 44 246 78Q200 60 160 82Z" fill="#ef5a3c"/></g><g font-family="sans-serif" font-weight="900" font-size="44" text-anchor="middle" fill="#1c2430"><text x="70" y="256">2</text><text x="160" y="226">1</text><text x="250" y="268">3</text></g></svg>`;
 const medalSvg=`<svg class="boss" viewBox="-14 -6 348 304" aria-hidden="true"><g ${O}><path d="M86 0H140L176 110L130 134Z" fill="#3c8ee0"/><path d="M234 0H180L144 110L190 134Z" fill="#ef5a3c"/><circle cx="160" cy="196" r="88" fill="#ffd23e"/><circle cx="160" cy="196" r="64" fill="#fff0b3"/><path d="M160 144L175 180L212 182L183 206L193 242L160 222L127 242L137 206L108 182L145 180Z" fill="#ef5a3c"/></g></svg>`;
